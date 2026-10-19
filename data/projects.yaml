@@ -23,4 +23,34 @@ projects:
       case_study: "/projects/social-media-studio/"
       github: "https://github.com/notSmart-Fr/flyrank-capstone-social-studio"
       demo_video: ""
+  - id: "rx-generator"
+    title: "RxGenerator: Edge-Native Clinical eRx Engine"
+    slug: "rx-generator"
+    featured: true
+    weight: 2
+    tagline: "Offline-first clinical e-prescription engine enforcing zero-hallucination semantic boundaries on standard PC hardware."
+    outcome: "Offline-first clinical e-prescription engine enforcing zero-hallucination semantic boundaries on standard PC hardware."
+    status: "In Active Development"
+    timeline: "October 2026 – Present"
+    tags:
+      - "Elixir"
+      - "Ash Framework 3.0"
+      - "AshSqlite"
+      - "Nx / Bumblebee"
+      - "Phoenix LiveView"
+    stack:
+      - "Elixir"
+      - "Ash Framework 3.0"
+      - "AshSqlite"
+      - "Nx / Bumblebee"
+      - "Phoenix LiveView"
+    highlights:
+      - "Two-tier entity resolution: Sub-2ms deterministic DFA lexer with SQLite FTS5 trigram search, falling back to local 256D Matryoshka embeddings via sqlite-vec."
+      - "Zero-hallucination semantic boundary: Generative AI strictly isolated from prescription generation; 100% of prescribed items resolve deterministically to DGDA catalog SKUs."
+      - "Offline cryptographic seal: Generates tamper-evident Ed25519 digital signatures embedded into offline-verifiable 2D QR payloads with zero cloud dependence."
+    links:
+      deep_dive: "/projects/rx-generator/"
+      case_study: "/projects/rx-generator/"
+      repo: "https://github.com/notSmart-Fr/rx-generator"
+      github: "https://github.com/notSmart-Fr/rx-generator"
 

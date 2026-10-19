@@ -35,3 +35,5 @@ WHERE status IN ('processing', 'completed');
 
 When coupled with transactional job insertion (Transactional Outbox Pattern), duplicate worker execution fails safely at the persistence boundary.
 
+This pattern was validated in the [Social Media Studio Capstone]({{< relref "projects/social-media-studio.md" >}}).
+

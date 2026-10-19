@@ -82,3 +82,8 @@ Finished in 0.23 seconds (0.00s async, 0.23s sync)
 | **Rate Limit Handling** | Oban Native Job Snooze | Exponential Thread Sleep | Does not block Erlang scheduler threads or tie up queue concurrency slots. |
 | **Adapter Seams** | Elixir Behaviours | Ad-hoc HTTP client calls | Enables mock adapter testing and seamless support for new platform APIs. |
 
+---
+
+## Next System Build
+Read the architectural blueprint for my next project: [RxGenerator: Edge-Native Clinical eRx Engine]({{< relref "projects/rx-generator.md" >}}).
+

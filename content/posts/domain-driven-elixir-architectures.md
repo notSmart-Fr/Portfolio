@@ -5,19 +5,85 @@ summary: "Why generative code assistants struggle with OTP supervision hierarchi
 tags: ["Elixir", "OTP", "Domain-Driven Design", "Architecture"]
 ---
 
-Generative LLMs excel at syntax and typical imperative programming idioms. However, when building resilient concurrent backends with Elixir and OTP, LLMs frequently introduce subtle architectural flaws.
+Generative LLMs excel at syntax and typical imperative programming idioms. However, when building concurrent backends on the BEAM, language models frequently introduce subtle architectural flaws that compromise OTP resilience.
 
-## Common LLM Failures in OTP Systems
+## 1. The Monolithic GenServer Anti-Pattern
 
-### 1. Treating GenServers as State Machines for Everything
-LLMs frequently propose a single monolithic `GenServer` to manage business logic. In reality:
-- GenServers should model **concurrency bottlenecks or state that outlives a request**, not standard functional domain logic.
-- Pure Elixir modules (functional cores) should handle business logic; GenServers should act solely as thin process coordinators (imperative shells).
+LLMs frequently suggest a stateful `GenServer` for any module that holds business rules, conflating process state with domain modeling.
 
-### 2. Violating OTP Supervision Hierarchies
-When an unhandled crash occurs, OTP restarts the worker process according to its supervision strategy (`:one_for_all`, `:one_for_one`). AI models frequently wrap GenServer calls in catch-all `try/rescue` blocks, blinding the supervisor to catastrophic failures and causing zombie worker states.
+### The Naive LLM Generation
+LLMs typically wrap pure transformations directly inside the GenServer state loop:
 
-## The Resilient Pattern: Functional Core, Process Shell
+```elixir
+# Anti-Pattern: LLM wraps pure business logic inside a process bottleneck
+defmodule MyApp.OrderManager do
+  use GenServer
 
-By isolating pure functions and relying on "Let it Crash" principles with Oban or OTP supervisors, systems achieve self-healing properties that imperative code cannot match.
+  def handle_call({:calculate_discount, order, promo_code}, _from, state) do
+    # Pure calculation blocking the process mailbox
+    discount = apply_discounts(order, promo_code)
+    {:reply, {:ok, discount}, state}
+  end
+end
+```
 
+### The Idiomatic Boundary: Functional Core, Process Shell
+
+In idiomatic Elixir, processes model **concurrency boundaries and resource locks**, never standard business computations:
+
+```elixir
+# Correct: Pure functional core (stateless, instantly testable)
+defmodule MyApp.Orders.Pricing do
+  def calculate_discount(%Order{} = order, promo_code) do
+    # Pure functional calculation without process overhead
+  end
+end
+
+# Process Coordinator: Kept thin, only managing synchronization
+defmodule MyApp.Orders.OrderWorker do
+  use GenServer
+  alias MyApp.Orders.Pricing
+
+  def handle_call({:apply_pricing, order, promo}, _from, state) do
+    result = Pricing.calculate_discount(order, promo)
+    {:reply, result, state}
+  end
+end
+```
+
+---
+
+## 2. The Defensive `try/rescue` Trap
+
+In languages like Python or JavaScript, defensive try/catch blocks prevent server crashes. When prompted for "resilient" Elixir code, LLMs frequently import this mindset by wrapping GenServer callbacks in blanket rescue clauses:
+
+```elixir
+# Anti-Pattern: Defensive rescue hides process corruption
+def handle_info({:process_batch, payload}, state) do
+  try do
+    execute_batch(payload)
+    {:noreply, state}
+  rescue
+    e ->
+      Logger.error("Failed: #{inspect(e)}")
+      {:noreply, state} # Leaves GenServer in an unknown, corrupted state
+  end
+end
+```
+
+### Why This Breaks the BEAM
+
+Wrapping crashes in `try/rescue` blinds the OTP supervisor hierarchy:
+
+* The supervisor cannot track crash frequencies or trigger restart strategies (`:one_for_one`, `:rest_for_one`).
+* Corrupted in-memory state persists across requests, creating zombie processes.
+* Instead of hiding failures, idiomatic Elixir lets the supervised worker crash so the supervisor can reinitialize the process from a clean, known-good state.
+
+---
+
+## The Verification Takeaway
+
+When using AI coding assistants on the BEAM, domain boundaries require explicit specification:
+
+1. **Enforce pure functional cores:** Keep business calculations out of process callbacks.
+2. **Respect the supervisor tree:** Never let an LLM inject catch-all rescues around unhandled domain invariants. Let the process crash, and allow Oban or OTP supervisors to handle durable recovery.

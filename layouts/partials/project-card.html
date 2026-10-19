@@ -4,7 +4,8 @@
     <span class="project-timeline">{{ .timeline }}</span>
   </div>
 
-  {{- with .stack }}
+  {{- $badges := .stack | default .tags }}
+  {{- with $badges }}
   <div class="project-badges">
     {{- range . }}
     <span class="project-badge">{{ . }}</span>
@@ -12,14 +13,21 @@
   </div>
   {{- end }}
 
+  {{- $outcomeText := .outcome | default .tagline }}
+  {{- with $outcomeText }}
   <div class="project-outcome">
-    <p><strong>Outcome:</strong> {{ .outcome }}</p>
+    <p><strong>Outcome:</strong> {{ . }}</p>
   </div>
+  {{- end }}
 
   {{- with .highlights }}
   <ul class="project-highlights">
     {{- range . }}
-    <li><strong>{{ .title }}:</strong> {{ .description }}</li>
+      {{- if reflect.IsMap . }}
+      <li><strong>{{ .title }}:</strong> {{ .description }}</li>
+      {{- else }}
+      <li>{{ . }}</li>
+      {{- end }}
     {{- end }}
   </ul>
   {{- end }}
@@ -35,12 +43,14 @@
   {{- end }}
 
   <div class="project-actions">
-    {{- with .links.case_study }}
+    {{- $deepDive := .links.case_study | default .links.deep_dive }}
+    {{- with $deepDive }}
     <a class="button action-link" href="{{ . | relURL }}" title="Read Case Study">
       <span class="button-inner">Read Deep Dive &rarr;</span>
     </a>
     {{- end }}
-    {{- with .links.github }}
+    {{- $repo := .links.github | default .links.repo }}
+    {{- with $repo }}
     <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer" title="View GitHub Repository">
       <span class="button-inner">GitHub Repo</span>
     </a>
