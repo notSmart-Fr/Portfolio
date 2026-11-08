@@ -1,89 +1,182 @@
 ---
-title: "Social Media Studio: Resilient Publishing Engine"
-date: 2026-10-01T00:00:00Z
-summary: "An adapter-driven publishing engine with review gates and verified exactly-once delivery guarantees built with Elixir, Oban, and PostgreSQL."
-tags: ["Elixir", "Oban", "PostgreSQL", "Distributed Systems", "Concurrency"]
+title: "Social Media Studio: Building a Fault-Tolerant Ingestion & Dispatch Engine"
+date: 2026-10-24
+description: "How partial unique indexing, Oban snoozing, and domain adapter seams prevent duplicate dispatches and enforce platform constraints under network failure."
+tags: ["Elixir", "Phoenix LiveView", "Oban", "PostgreSQL", "System Design", "Idempotency"]
+showToc: true
+TocOpen: false
+weight: 1
 ---
 
-## Overview & Core Guarantees
+## Executive Summary
 
-**Social Media Studio** is an automated, adapter-driven multi-platform publishing engine designed to eliminate accidental duplicate broadcasts, survive external platform rate limits, and provide strict human-in-the-loop review gates.
+Social Media Studio is a content ingestion and scheduled dispatch engine built with Elixir, Phoenix LiveView, Oban, and PostgreSQL. It converts raw blog copy (Markdown or scraped web URLs) into platform-tailored social media posts, runs automated grounding audits, and manages editorial approvals before dispatching to external networks.
 
-### Primary Outcome
-- **Guarantee**: Verified exactly-once broadcast semantics under network failure and crash recovery.
-- **Metric**: 100% duplicate broadcast suppression across simulated network timeouts and retry storms.
-- **Resilience**: Adaptive HTTP 429 queue backoff with dynamic `Retry-After` snooze parsing.
+The core challenge was not generating the variants, but guaranteeing that **network retries, container crashes, and third-party rate limits never cause duplicate social posts or queue stalls**.
+
+### System Guarantees
+
+* **Zero Duplicate Dispatches:** Idempotency enforced at the database layer via PostgreSQL partial unique indexing.
+* **Non-Poisoning Backoff:** Upstream HTTP 429 `Retry-After` headers mapped to native Oban queue snoozes.
+* **Strict Boundary Control:** Domain-level 403 refusal on unapproved content and pre-publish constraint checks immediately before socket transmission.
 
 ---
 
-## Architectural Deep Dive
+## Architecture & Demo
 
-### 1. Idempotency via Partial Unique Indexes
+<!-- Demo video embed -->
+<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin: 1.5rem 0;">
+  <iframe src="YOUR_YOUTUBE_OR_LOOM_URL_HERE" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" allowfullscreen></iframe>
+</div>
 
-In distributed job queues, worker retries under ambiguous network failures (e.g., HTTP connection reset after payload transmission) commonly lead to duplicate external broadcasts.
+The system is separated into two decoupled OTP contexts:
 
-Rather than relying on distributed locks (Redis Redlock) or fragile in-memory deduplication, Social Media Studio enforces database-level idempotency seams:
+1. **`Content` Context:** Handles Markdown parsing, remote URL scraping via Floki (executed outside database transactions to prevent connection pool exhaustion), Gemini 2.5 variant generation with `Decimal` token accounting, and automated factual grounding audits (`VerifyGroundingWorker`).
+2. **`Publishing` Context:** Governs editorial state transitions (`draft` → `approved` → `scheduled`), transactional slot scheduling, and background queue dispatching.
 
-```sql
--- PostgreSQL Partial Unique Index for Dispatched Campaigns
-CREATE UNIQUE INDEX idx_dispatches_unique_broadcast 
-ON publication_dispatches (campaign_id, platform_target, channel_id) 
-WHERE status IN ('dispatched', 'delivered');
+```text
+[ Ingress: LiveView / REST API ]
+                │
+                ▼
+  [ Content Context: Ingestion ]
+    ├── URL Scraping (Floki)
+    ├── Gemini 2.5 Flash Generation
+    └── VerifyGroundingWorker (Factual Audit)
+                │
+                ▼
+ [ Publishing Context: Review Gate ]
+    └── Rejects unapproved variants (HTTP 403)
+                │
+                ▼
+   [ Oban Queue: PublishWorker ]
+    ├── Pre-Publish Constraint Guard
+    ├── PostgreSQL Idempotency Check (SELECT ... FOR UPDATE)
+    └── SocialPublisher Behaviour Seam
+                │
+        ┌───────┴───────┐
+        ▼               ▼
+[ Telegram Bot API ]  [ Mock Adapters (X, LinkedIn) ]
 ```
 
-When a network drop occurs during API payload transmission, worker retries attempt to insert or lock the dispatch row. Any race condition or duplicate worker immediately raises an `Ecto.ConstraintError`, safely terminating duplicate dispatches without side effects.
-
 ---
 
-## Fault Tolerance: Oban Worker Recovery
+## Core Engineering Deep Dives
 
-Oban background jobs execute dispatches with isolated worker pipelines. If an upstream platform (e.g., Telegram Bot API or X API) responds with HTTP 429:
+### 1. Hardware-Level Idempotency Under Worker Crash
+
+In distributed queuing, a common failure mode occurs when a worker successfully pushes a message to an external API (like Telegram), but the process receives a `SIGKILL` or OOM crash right before marking the job complete in the database. When the queue manager boots back up, it reschedules the job, creating a duplicate post.
+
+To make duplicate dispatches physically impossible under network or host failure, we pushed idempotency down to the PostgreSQL engine using a partial unique index:
+
+```sql
+CREATE UNIQUE INDEX publish_attempts_active_slot_index 
+ON publish_attempts (slot_id) 
+WHERE status IN ('pending', 'success');
+```
+
+When `PublishWorker` executes, it performs a transactional check with row locking:
 
 ```elixir
-defmodule SocialMediaStudio.Workers.PublishWorker do
-  use Oban.Worker, queue: :publishing, max_attempts: 10
+# lib/flyrank_capstone_social_studio/publishing/workers/publish_worker.ex
+def execute(%Oban.Job{args: %{"slot_id" => slot_id}}) do
+  Repo.transaction(fn ->
+    case Publishing.get_slot_with_lock(slot_id) do
+      %{status: :published} ->
+        # Slot is already marked published; exit cleanly
+        {:ok, :already_published}
 
-  @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"campaign_id" => id, "target" => target}} = job) do
-    case SocialMediaStudio.Publisher.dispatch(id, target) do
-      {:ok, result} ->
-        :ok
-
-      {:error, {:rate_limited, retry_after_seconds}} ->
-        # Dynamic snooze without burning worker execution attempts
-        {:snooze, retry_after_seconds}
-
-      {:error, :duplicate_suppressed} ->
-        :discard
+      slot ->
+        dispatch_with_idempotency_guard(slot)
     end
+  end)
+end
+```
+
+If an upstream retry attempts to publish the same slot again, the query short-circuits with a 200 OK without re-engaging the external network adapter:
+
+```json
+{
+  "status": "already_published",
+  "slot_id": "7f9188a2-d8c9-445b-a81d-bca541913165",
+  "external_id": "telegram-msg-9142",
+  "note": "Short-circuited without invoking external adapter."
+}
+```
+
+### 2. Upstream Rate-Limit Snoozing (HTTP 429)
+
+Third-party APIs have strict burst quotas. Hard crashes on rate limits poison worker queues, while generic exponential backoffs tie up concurrency slots or hammer the API too early.
+
+The worker parses upstream HTTP 429 `Retry-After` headers and translates them directly into Oban snoozes:
+
+```elixir
+case SocialPublisher.dispatch(slot) do
+  {:ok, result} ->
+    Publishing.record_success(slot, result)
+    {:ok, result}
+
+  {:error, %{status: 429, retry_after: seconds}} ->
+    # Oban suspends this job without failing it; slot is unreserved for 'seconds'
+    {:snooze, seconds}
+
+  {:error, permanent_failure} ->
+    Publishing.record_failure(slot, permanent_failure)
+    {:error, permanent_failure}
+end
+```
+
+### 3. Decoupling External APIs via Elixir Behaviours
+
+To prevent Telegram-specific formatting rules (such as its 4,096 UTF-8 character limit and HTML entity parsing) from tangling with the core publishing engine, external networks are isolated behind a dynamic behavior:
+
+```elixir
+# lib/flyrank_capstone_social_studio/publishing/social_publisher.ex
+defmodule FlyrankCapstoneSocialStudio.Publishing.SocialPublisher do
+  @callback dispatch(Slot.t()) :: {:ok, map()} | {:error, term()}
+
+  def dispatch(slot) do
+    adapter().dispatch(slot)
+  end
+
+  defp adapter do
+    Application.get_env(
+      :flyrank_capstone_social_studio,
+      :social_publisher_adapter,
+      FlyrankCapstoneSocialStudio.Publishing.Adapters.Telegram
+    )
   end
 end
 ```
 
-### Verified ExUnit Test Matrix
+This seam allows production workloads to dispatch to real Telegram channels while integration and load test suites swap in `MockX` and `MockLinkedIn` without mocking HTTP clients at the socket level.
 
-```text
-SocialMediaStudio.PublishWorkerTest
-  * test handles HTTP 429 rate limit with dynamic snooze (0.04s)
-  * test suppresses duplicate dispatches under simulated network timeout (0.07s)
-  * test resumes batch dispatch after worker kill signal (0.12s)
+---
 
-Finished in 0.23 seconds (0.00s async, 0.23s sync)
-3 tests, 0 failures
+## Automated Verification
+
+The entire lifecycle—from review gate refusals to race condition handling—is verified in ExUnit:
+
+```bash
+# Verify review barrier and worker dispatch logic
+mix test test/flyrank_capstone_social_studio/publishing_test.exs
+
+# Verify adapter boundary isolation and payload formatting
+mix test test/flyrank_capstone_social_studio/adapter_test.exs
 ```
 
----
-
-## Key Architectural Trade-Offs
-
-| Decision | Chosen Pattern | Alternative Rejected | Rationale |
-| :--- | :--- | :--- | :--- |
-| **Deduplication** | PostgreSQL Partial Index | Redis In-Memory Locks | Zero dependency overhead; transactional consistency with business data. |
-| **Rate Limit Handling** | Oban Native Job Snooze | Exponential Thread Sleep | Does not block Erlang scheduler threads or tie up queue concurrency slots. |
-| **Adapter Seams** | Elixir Behaviours | Ad-hoc HTTP client calls | Enables mock adapter testing and seamless support for new platform APIs. |
+* **Test Suite Guarantee:** Attempting to schedule any variant outside of the `approved` state immediately raises an HTTP 403 boundary rejection.
+* **Idempotency Guarantee:** Concurrent dispatch requests to an active slot serialize against `publish_attempts_active_slot_index`, returning a clean short-circuit rather than duplicate dispatches.
 
 ---
 
-## Next System Build
-Read the architectural blueprint for my next project: [RxGenerator: Edge-Native Clinical eRx Engine]({{< relref "projects/rx-generator.md" >}}).
+## Retrospective & Trade-Offs
 
+* **Single Workspace Scope:** The initial architecture uses a unified database schema scoped to one team. Multi-tenant segregation with isolated tenant keys remains a future refactor.
+* **Pre-Publish Guard:** Adding validation right before socket transmission caught unexpected bugs where manual editor adjustments caused variants to exceed platform UTF-8 limits after initial approval.
+
+---
+
+## Project Links
+
+* **Repository:** [github.com/notSmart-Fr/flyrank-capstone-social-studio](https://github.com/notSmart-Fr/flyrank-capstone-social-studio)
+* **REST API Documentation:** Interactive Scalar docs available locally at `/api/scalar`.

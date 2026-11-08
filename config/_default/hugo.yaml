@@ -44,8 +44,6 @@ params:
     buttons:
       - name: "View Featured Work"
         url: "#featured-work"
-      - name: "Read Engineering Logs"
-        url: "#engineering-logs"
 
   # Social Icons
   socialIcons:
@@ -80,10 +78,6 @@ menu:
       name: "Featured Work"
       url: "/#featured-work"
       weight: 10
-    - identifier: posts
-      name: "Engineering Logs"
-      url: "/posts/"
-      weight: 20
     - identifier: contact
       name: "Contact"
       url: "/#contact"
