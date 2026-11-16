@@ -36,7 +36,7 @@
   <div class="project-metrics" style="margin-bottom: 1.25rem;">
     {{- range . }}
     <div style="font-size: 0.875rem; color: var(--primary); margin-bottom: 0.25rem;">
-      <span style="color: #38bdf8; margin-right: 0.5rem;">&rarr;</span>{{ . }}
+      <span style="color: var(--accent-primary, #38bdf8); margin-right: 0.5rem;" aria-hidden="true">&rarr;</span>{{ . }}
     </div>
     {{- end }}
   </div>
@@ -52,12 +52,12 @@
     {{- $repo := .links.github | default .links.repo }}
     {{- with $repo }}
     <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer" title="View GitHub Repository">
-      <span class="button-inner">GitHub Repo</span>
+      <span class="button-inner">GitHub Repo<span class="sr-only"> (opens in a new tab)</span></span>
     </a>
     {{- end }}
     {{- with .links.demo_video }}
     <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer" title="Watch Demo Video">
-      <span class="button-inner">Demo Video</span>
+      <span class="button-inner">Demo Video<span class="sr-only"> (opens in a new tab)</span></span>
     </a>
     {{- end }}
   </div>

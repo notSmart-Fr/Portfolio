@@ -12,7 +12,7 @@
     <input type="hidden" name="from_name" value="saminyasir.dev Contact Form">
 
     {{/* Honeypot Spam Protection */}}
-    <input type="checkbox" name="botcheck" class="hidden" style="display: none !important;">
+    <input type="checkbox" name="botcheck" class="hidden" style="display: none !important;" tabindex="-1" aria-hidden="true">
 
     {{/* Name Input */}}
     <div class="form-group" style="margin-bottom: 1rem;">
@@ -39,7 +39,7 @@
     </div>
 
     {{/* Real-time Status Alert Banner */}}
-    <div id="contact-status" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem;"></div>
+    <div id="contact-status" role="status" aria-live="polite" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem;"></div>
 
     {{/* Submit Button */}}
     <button type="submit" id="contact-submit-btn">

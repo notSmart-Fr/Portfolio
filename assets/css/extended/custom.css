@@ -155,11 +155,11 @@ select {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.contact-form input:focus,
-.contact-form textarea:focus {
-  outline: none;
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(var(--primary-rgb, 120, 120, 120), 0.2);
 }
 
 .contact-form button[type="submit"] {
@@ -413,3 +413,35 @@ h3:hover .anchor {
 
 
 
+
+/* ==========================================================================
+   Accessibility & Semantic Tokens (ACCESSIBILITY.md / DESIGN.md)
+   ========================================================================== */
+:root {
+  --accent-primary: #38bdf8;
+  --status-success: #10b981;
+  --status-error: #ef4444;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
