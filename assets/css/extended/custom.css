@@ -157,8 +157,6 @@ select {
 
 .contact-form input:focus-visible,
 .contact-form textarea:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
   border-color: var(--primary);
 }
 
@@ -444,4 +442,19 @@ h3:hover .anchor {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Single global focus-visible ring + room for #menu overflow-x */
+#menu {
+  padding: 4px;
+  margin: -4px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
