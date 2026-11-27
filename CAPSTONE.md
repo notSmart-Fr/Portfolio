@@ -44,5 +44,5 @@ This file summarizes the remaining Week 10 capstone deliverables and launch chec
 4. **Publish the Build-in-Public Story (200–300 words)**:
    - Include **one real win** (where AI did heavy lifting) and **one real limitation/break** (e.g., schema drift, duplicate OG tags, or form/a11y bugs caught during testing).
 5. **Submit to FlyRank**:
-   - Verify the footer badge (`FR-D11-B7849-27021`) links to `https://internship.flyrank.ai/verify/FR-D11-B7849-27021`.
+   - Verify the footer badge (`FR-D11-B7849-27021`) links to `https://internship.flyrank.ai/verify/FR-D11-B7849-27021?first_name=Samin`.
    - Submit `https://saminyasir.dev/`, the demo video link, the build write-up, and the build-in-public story to the **internship portal** (`https://internship.flyrank.ai`) and **FlyRank Showcase**.

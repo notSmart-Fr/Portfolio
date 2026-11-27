@@ -113,7 +113,7 @@ This anchors the technical articles directly to the production capstone and esta
    - Moved `images` and `social.twitter` into `config/_default/hugo.yaml` and pruned duplicate canonical/OG/Twitter tags from `layouts/partials/extend_head.html` so `twitter:card` remains `summary_large_image` with `og:image` intact.
    - Enabled `markup.highlight.noClasses: false` in `config/_default/hugo.yaml` and added WCAG AA Chroma overrides in `assets/css/extended/custom.css`.
 2. **Week 10 Capstone Alignment & Bug Fixes**:
-   - Updated credential ID to `FR-D11-B7849-27021` (`https://internship.flyrank.ai/verify/FR-D11-B7849-27021`) in `data/credentials.yaml` and moved the FlyRank badge into `<footer>` via `layouts/_partials/footer.html` on every page.
+   - Updated credential ID to `FR-D11-B7849-27021` (`https://internship.flyrank.ai/verify/FR-D11-B7849-27021?first_name=Samin`) in `data/credentials.yaml` and moved the FlyRank badge into `<footer>` via `layouts/_partials/footer.html` on every page.
    - Fixed broken `Rx_generator` repo URL (`https://github.com/notSmart-Fr/Rx_generator`) in `data/projects.yaml` and `content/projects/rx-generator.md`.
    - Removed duplicate `<h1>`, replaced raw `$\longrightarrow$` with `→`, and tagged Bengali text with `<span lang="bn">` in `content/projects/rx-generator.md`.
    - Removed raw HTML `YOUR_YOUTUBE_OR_LOOM_URL_HERE` placeholder from `content/projects/social-media-studio.md` and added accessible `demo-video` shortcode (`layouts/shortcodes/demo-video.html`).
