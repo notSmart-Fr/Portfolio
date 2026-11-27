@@ -1,0 +1,6 @@
+{{- /* formats .Content headings by adding an accessible permalink anchor */ -}}
+{{ . | replaceRE
+    "(<h[1-6] id=\"([^\"]+)\".+)(</h[1-6]+>)"
+    "${1}<a class=\"anchor\" href=\"#${2}\" aria-label=\"Permalink to section: ${2}\"><span aria-hidden=\"true\">#</span></a>${3}"
+    | safeHTML
+}}

@@ -1,0 +1,24 @@
+{{- $src := .Get "src" -}}
+{{- $title := .Get "title" | default "Project live demo video" -}}
+{{- $caption := .Get "caption" -}}
+{{- $transcript := .Get "transcript" -}}
+{{- if $src -}}
+<figure class="demo-video-figure">
+  <div class="demo-video-wrapper">
+    <iframe src="{{ $src }}"
+            title="{{ $title }}"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+  </div>
+  {{- with $caption }}
+  <figcaption class="demo-video-caption">{{ . }}</figcaption>
+  {{- end }}
+  {{- with $transcript }}
+  <details class="demo-video-transcript">
+    <summary>View video transcript</summary>
+    <div class="transcript-content">{{ . | markdownify }}</div>
+  </details>
+  {{- end }}
+</figure>
+{{- end -}}

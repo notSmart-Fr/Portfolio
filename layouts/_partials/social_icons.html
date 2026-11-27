@@ -1,0 +1,16 @@
+<div class="social-icons" {{ with .align}}align="{{.}}" {{- end }}>
+    {{- range site.Params.socialIcons }}
+    {{- $url := trim .url " " -}}
+    {{- $name := (.title | default .name) | title -}}
+    {{- if hasPrefix $url "mailto:" }}
+    <a href="{{ $url | safeURL }}" aria-label="Email Samin Yasir">
+        <span aria-hidden="true">{{ partial "svg.html" . }}</span>
+    </a>
+    {{- else }}
+    <a href="{{ $url | safeURL }}" target="_blank" rel="noopener noreferrer me"
+        aria-label="{{ $name }} (opens in a new tab)">
+        <span aria-hidden="true">{{ partial "svg.html" . }}</span>
+    </a>
+    {{- end }}
+    {{- end }}
+</div>

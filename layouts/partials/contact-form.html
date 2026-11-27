@@ -1,11 +1,14 @@
 <section id="contact" class="contact-section" style="margin-top: 3.5rem; margin-bottom: 3.5rem;">
-  <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary);">Contact Samin</h2>
-  <p style="color: var(--secondary); margin-bottom: 1.5rem; font-size: 0.95rem;">
+  <h2 id="contact-heading" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary);">Contact Samin</h2>
+  <p style="color: var(--secondary); margin-bottom: 0.5rem; font-size: 0.95rem;">
     Have a project, systems engineering challenge, or backend role to discuss? Send a message directly to my inbox.
+  </p>
+  <p style="color: var(--secondary); margin-bottom: 1.5rem; font-size: 0.875rem;">
+    Fields marked with <span class="required-mark" aria-hidden="true">*</span> are required.
   </p>
 
   {{/* Progressive Enhancement: Native POST to Web3Forms with target="_top" */}}
-  <form id="contact-form" class="contact-form" action="https://api.web3forms.com/submit" method="POST" target="_top">
+  <form id="contact-form" class="contact-form" aria-labelledby="contact-heading" action="https://api.web3forms.com/submit" method="POST" target="_top">
     {{/* Web3Forms Access Key */}}
     <input type="hidden" name="access_key" value="{{ .Site.Params.web3forms.access_key | default "YOUR_WEB3FORMS_ACCESS_KEY" }}">
     <input type="hidden" name="subject" value="New Portfolio Inquiry from saminyasir.dev">
@@ -15,31 +18,66 @@
     <input type="checkbox" name="botcheck" class="hidden" style="display: none !important;" tabindex="-1" aria-hidden="true">
 
     {{/* Name Input */}}
-    <div class="form-group" style="margin-bottom: 1rem;">
-      <label for="contact-name" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">
-        Your Name <span style="color: #ef4444;">*</span>
+    <div class="form-group">
+      <label for="contact-name">
+        Your Name <span class="required-mark" aria-hidden="true">*</span>
       </label>
-      <input type="text" id="contact-name" name="name" required minlength="2" maxlength="100" placeholder="Jane Doe" autocomplete="name">
+      <input type="text"
+             id="contact-name"
+             name="name"
+             required
+             minlength="2"
+             maxlength="100"
+             placeholder="Jane Doe"
+             autocomplete="name"
+             enterkeyhint="next"
+             data-error="contact-name-error">
+      <p id="contact-name-error" class="field-error">
+        <span aria-hidden="true">!</span> Please enter your name (at least 2 characters).
+      </p>
     </div>
 
     {{/* Email Input */}}
-    <div class="form-group" style="margin-bottom: 1rem;">
-      <label for="contact-email" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">
-        Your Email <span style="color: #ef4444;">*</span>
+    <div class="form-group">
+      <label for="contact-email">
+        Your Email <span class="required-mark" aria-hidden="true">*</span>
       </label>
-      <input type="email" id="contact-email" name="email" required placeholder="jane@example.com" autocomplete="email">
+      <input type="email"
+             id="contact-email"
+             name="email"
+             required
+             placeholder="jane@example.com"
+             autocomplete="email"
+             autocorrect="off"
+             autocapitalize="none"
+             spellcheck="false"
+             enterkeyhint="next"
+             data-error="contact-email-error">
+      <p id="contact-email-error" class="field-error">
+        <span aria-hidden="true">!</span> Please enter a valid email address (for example, name@domain.com).
+      </p>
     </div>
 
     {{/* Message Area */}}
-    <div class="form-group" style="margin-bottom: 1.25rem;">
-      <label for="contact-message" style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">
-        Message <span style="color: #ef4444;">*</span>
+    <div class="form-group">
+      <label for="contact-message">
+        Message <span class="required-mark" aria-hidden="true">*</span>
       </label>
-      <textarea id="contact-message" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="Describe the systems architecture, role, or challenge..."></textarea>
+      <textarea id="contact-message"
+                name="message"
+                rows="5"
+                required
+                minlength="10"
+                maxlength="3000"
+                placeholder="Describe the systems architecture, role, or challenge..."
+                data-error="contact-message-error"></textarea>
+      <p id="contact-message-error" class="field-error">
+        <span aria-hidden="true">!</span> Please enter a message of at least 10 characters.
+      </p>
     </div>
 
     {{/* Real-time Status Alert Banner */}}
-    <div id="contact-status" role="status" aria-live="polite" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem;"></div>
+    <div id="contact-status" class="contact-status" role="status" aria-live="polite" hidden></div>
 
     {{/* Submit Button */}}
     <button type="submit" id="contact-submit-btn">
@@ -47,31 +85,142 @@
     </button>
 
     {{/* Persistent, visible mailto fallback right below the submit button */}}
-    <div class="contact-fallback" style="margin-top: 1rem; text-align: center; font-size: 0.875rem; color: var(--secondary);">
+    <div class="contact-fallback">
       <span>Direct Channel: </span>
-      <a href="mailto:contact@saminyasir.dev?subject=Portfolio%20Inquiry" style="color: var(--primary); font-weight: 500; text-decoration: underline;">
+      <a href="mailto:contact@saminyasir.dev?subject=Portfolio%20Inquiry">
         contact@saminyasir.dev
       </a>
     </div>
   </form>
 </section>
 
-{{/* Client-Side Asynchronous Submission Script with Error Fallback */}}
+{{/* Accessible Validation & Asynchronous Submission Script */}}
 <script>
   (function() {
     var form = document.getElementById('contact-form');
     var status = document.getElementById('contact-status');
     var submitBtn = document.getElementById('contact-submit-btn');
-
     if (!form) return;
 
-    form.addEventListener('submit', function(e) {
-      // If JS is active, intercept for async fetch
-      e.preventDefault();
+    // Preserve native browser validation when JS is disabled; enhance when JS runs.
+    form.setAttribute('novalidate', '');
 
+    var fields = Array.from(form.querySelectorAll('input[name="name"], input[name="email"], textarea[name="message"]'));
+    var isSubmitting = false;
+
+    var announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'sr-only';
+    document.body.appendChild(announcer);
+    var announceTimer;
+    var announcedField;
+    var dirtyFields = new WeakSet();
+    var announcedInvalid = new WeakSet();
+
+    function spokenText(node) {
+      var copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach(function(n) { n.remove(); });
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    function linkError(el, shown) {
+      var errorId = el.dataset.error;
+      if (!errorId) return;
+      var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function(id) {
+        return id && id !== errorId;
+      });
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+
+    function announceError(el) {
+      var error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      var label = el.labels && el.labels[0] ? spokenText(el.labels[0]) + ': ' : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = el;
+      announceTimer = setTimeout(function() {
+        announcer.textContent = label + spokenText(error);
+      }, 500);
+    }
+
+    function syncField(el, opts) {
+      opts = opts || {};
+      var valid = el.checkValidity();
+      var shouldFlag = !valid && (opts.force || el.matches(':user-invalid') || dirtyFields.has(el));
+      if (shouldFlag) {
+        el.setAttribute('aria-invalid', 'true');
+        el.classList.add('user-invalid-fallback');
+        linkError(el, true);
+        if (opts.announce && !announcedInvalid.has(el)) {
+          announceError(el);
+          announcedInvalid.add(el);
+        }
+      } else {
+        el.setAttribute('aria-invalid', 'false');
+        el.classList.remove('user-invalid-fallback');
+        linkError(el, false);
+        announcedInvalid.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+      return valid;
+    }
+
+    fields.forEach(function(el) {
+      el.setAttribute('aria-invalid', 'false');
+      el.addEventListener('blur', function() {
+        if (el.value.length > 0 || dirtyFields.has(el)) {
+          dirtyFields.add(el);
+          syncField(el, { announce: true });
+        }
+      });
+      el.addEventListener('input', function() {
+        if (el.getAttribute('aria-invalid') === 'true' || dirtyFields.has(el)) {
+          syncField(el, { announce: false });
+        }
+      });
+    });
+
+    form.addEventListener('reset', function() {
+      setTimeout(function() {
+        fields.forEach(function(el) {
+          dirtyFields.delete(el);
+          announcedInvalid.delete(el);
+          el.classList.remove('user-invalid-fallback');
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+        });
+      }, 0);
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      var firstInvalid = null;
+      fields.forEach(function(el) {
+        dirtyFields.add(el);
+        announcedInvalid.add(el);
+        var ok = syncField(el, { force: true, announce: false });
+        if (!ok && !firstInvalid) firstInvalid = el;
+      });
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      isSubmitting = true;
       submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
       submitBtn.innerHTML = '<span>Sending...</span>';
-      status.style.display = 'none';
+      status.hidden = true;
+      status.classList.remove('contact-status--success', 'contact-status--error');
 
       var formData = new FormData(form);
       var jsonPayload = {};
@@ -92,28 +241,25 @@
       })
       .then(function(data) {
         if (data.success) {
-          status.style.display = 'block';
-          status.style.backgroundColor = 'rgba(34, 197, 94, 0.15)';
-          status.style.color = '#22c55e';
-          status.style.border = '1px solid #22c55e';
-          status.innerHTML = '<strong>Message received.</strong> Samin will reply to your inbox shortly.';
+          status.hidden = false;
+          status.classList.add('contact-status--success');
+          status.innerHTML = '<span aria-hidden="true">&#x2713;</span> <strong>Success:</strong> Message received. Samin will reply to your inbox shortly.';
           form.reset();
         } else {
           throw new Error(data.message || 'Submission failed');
         }
       })
-      .catch(function(err) {
-        status.style.display = 'block';
-        status.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
-        status.style.color = '#ef4444';
-        status.style.border = '1px solid #ef4444';
-        status.innerHTML = 'Unable to send message via form endpoint. Please use the direct email link below: <a href="mailto:contact@saminyasir.dev?subject=Portfolio%20Inquiry" style="color: #ef4444; font-weight: 600; text-decoration: underline;">contact@saminyasir.dev</a>';
+      .catch(function() {
+        status.hidden = false;
+        status.classList.add('contact-status--error');
+        status.innerHTML = '<span aria-hidden="true">!</span> <strong>Error:</strong> Unable to send message via form endpoint. Please use the direct email link below: <a href="mailto:contact@saminyasir.dev?subject=Portfolio%20Inquiry">contact@saminyasir.dev</a>';
       })
       .finally(function() {
+        isSubmitting = false;
         submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
         submitBtn.innerHTML = '<span>Send Message</span>';
       });
     });
   })();
 </script>
-

@@ -24,10 +24,7 @@ The core challenge was not generating the variants, but guaranteeing that **netw
 
 ## Architecture & Demo
 
-<!-- Demo video embed -->
-<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin: 1.5rem 0;">
-  <iframe src="YOUR_YOUTUBE_OR_LOOM_URL_HERE" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" allowfullscreen></iframe>
-</div>
+> **Live Demo Walkthrough:** Recording in progress for the Week 10 capstone submission. Until the walkthrough video is embedded, you can inspect the full implementation in the [GitHub Repository](https://github.com/notSmart-Fr/flyrank-capstone-social-studio) or run the ExUnit verification suite listed below.
 
 The system is separated into two decoupled OTP contexts:
 
@@ -180,3 +177,9 @@ mix test test/flyrank_capstone_social_studio/adapter_test.exs
 
 * **Repository:** [github.com/notSmart-Fr/flyrank-capstone-social-studio](https://github.com/notSmart-Fr/flyrank-capstone-social-studio)
 * **REST API Documentation:** Interactive Scalar docs available locally at `/api/scalar`.
+
+---
+
+## Next System Build
+
+Read the architectural blueprint for my next project: [RxGenerator: Edge-Native Clinical eRx Engine]({{< relref "projects/rx-generator.md" >}}).

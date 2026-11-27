@@ -58,6 +58,10 @@ params:
       url: "mailto:contact@saminyasir.dev"
 
   # Social Meta & Open Graph Cards
+  images:
+    - "/images/og-card.png"
+  social:
+    twitter: "@saminyasir"
   socialMeta:
     image: "/images/og-card.png"
     imageAlt: "Samin Yasir - Backend & Systems Engineer"
@@ -82,4 +86,8 @@ menu:
       name: "Contact"
       url: "/#contact"
       weight: 30
+
+markup:
+  highlight:
+    noClasses: false
 

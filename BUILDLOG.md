@@ -102,8 +102,25 @@ This anchors the technical articles directly to the production capstone and esta
 | [`layouts/partials/project-card.html`](layouts/partials/project-card.html) | **Modified** | Hardened template logic to handle `.stack`/`.tags`, `.outcome`/`.tagline`, `.case_study`/`.deep_dive`, and mixed highlight formats. |
 | [`content/projects/social-media-studio.md`](content/projects/social-media-studio.md) | **Modified** | Added "Next System Build" section linking to `projects/rx-generator.md` via `relref`. |
 | [`content/posts/enforcing-idempotent-delivery.md`](content/posts/enforcing-idempotent-delivery.md) | **Modified** | Added cross-reference back to `projects/social-media-studio.md` via `relref`. |
-| [`layouts/partials/credentials.html`](layouts/partials/credentials.html) | **Modified** | Replaced image badge with verified FlyRank Graduate badge (`FR-D11-87849-27021`). |
+| [`layouts/partials/credentials.html`](layouts/partials/credentials.html) | **Modified** | Replaced image badge with verified FlyRank Graduate badge (`FR-D11-B7849-27021`). |
 | [`data/credentials.yaml`](data/credentials.yaml) | **Modified** | Synchronized FlyRank verification URL and credential ID. |
+
+---
+
+## 6. WCAG 2.2 AA & Week 10 Capstone Hardening Pass (November 2026)
+
+1. **Metadata & Theme Integration**:
+   - Moved `images` and `social.twitter` into `config/_default/hugo.yaml` and pruned duplicate canonical/OG/Twitter tags from `layouts/partials/extend_head.html` so `twitter:card` remains `summary_large_image` with `og:image` intact.
+   - Enabled `markup.highlight.noClasses: false` in `config/_default/hugo.yaml` and added WCAG AA Chroma overrides in `assets/css/extended/custom.css`.
+2. **Week 10 Capstone Alignment & Bug Fixes**:
+   - Updated credential ID to `FR-D11-B7849-27021` (`https://internship.flyrank.ai/verify/FR-D11-B7849-27021`) in `data/credentials.yaml` and moved the FlyRank badge into `<footer>` via `layouts/_partials/footer.html` on every page.
+   - Fixed broken `Rx_generator` repo URL (`https://github.com/notSmart-Fr/Rx_generator`) in `data/projects.yaml` and `content/projects/rx-generator.md`.
+   - Removed duplicate `<h1>`, replaced raw `$\longrightarrow$` with `→`, and tagged Bengali text with `<span lang="bn">` in `content/projects/rx-generator.md`.
+   - Removed raw HTML `YOUR_YOUTUBE_OR_LOOM_URL_HERE` placeholder from `content/projects/social-media-studio.md` and added accessible `demo-video` shortcode (`layouts/shortcodes/demo-video.html`).
+   - Added `build: { render: never, list: never }` to empty `content/posts/_index.md` until the first Engineering Log is published.
+3. **WCAG 2.2 Level AA Accessibility Hardening**:
+   - Added skip link + `#main-content` target (`layouts/baseof.html`), `aria-label="Primary"` (`layouts/_partials/header.html`), accessible heading permalinks (`layouts/_partials/anchored_headings.html` eliminating `aria-hidden-focus`), disambiguated project card links (`layouts/partials/project-card.html`), and clean social icon labels (`layouts/_partials/social_icons.html`).
+   - Upgraded `layouts/partials/contact-form.html` and `assets/css/extended/custom.css` with `:user-invalid` + dynamic `aria-invalid` / `aria-describedby` sync, high-contrast light/dark tokens (`>= 4.5:1` text, `>= 3:1` UI borders), `>= 24x24px` / `>= 44x44px` tap targets, `scroll-padding-top`, and `@media (forced-colors: active)` support.
 
 ---
 

@@ -1,3 +1,4 @@
+{{- $projectTitle := .title -}}
 <article class="project-card">
   <div class="project-card-header">
     <h3 class="project-title">{{ .title }}</h3>
@@ -45,21 +46,20 @@
   <div class="project-actions">
     {{- $deepDive := .links.case_study | default .links.deep_dive }}
     {{- with $deepDive }}
-    <a class="button action-link" href="{{ . | relURL }}" title="Read Case Study">
-      <span class="button-inner">Read Deep Dive &rarr;</span>
+    <a class="button action-link" href="{{ . | relURL }}">
+      <span class="button-inner">Read Deep Dive<span class="sr-only"> for {{ $projectTitle }}</span> <span aria-hidden="true">&rarr;</span></span>
     </a>
     {{- end }}
     {{- $repo := .links.github | default .links.repo }}
     {{- with $repo }}
-    <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer" title="View GitHub Repository">
-      <span class="button-inner">GitHub Repo<span class="sr-only"> (opens in a new tab)</span></span>
+    <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+      <span class="button-inner">GitHub Repo<span class="sr-only"> for {{ $projectTitle }} (opens in a new tab)</span></span>
     </a>
     {{- end }}
     {{- with .links.demo_video }}
-    <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer" title="Watch Demo Video">
-      <span class="button-inner">Demo Video<span class="sr-only"> (opens in a new tab)</span></span>
+    <a class="button action-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+      <span class="button-inner">Demo Video<span class="sr-only"> for {{ $projectTitle }} (opens in a new tab)</span></span>
     </a>
     {{- end }}
   </div>
 </article>
-
